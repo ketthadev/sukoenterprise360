@@ -1,7 +1,7 @@
 # Suko Enterprise 360: planejamento
 
-> **Status:** revisão 2, **aprovada em 29/12/2026**, incluindo as recomendações da seção 12 e os itens
-> marcados **(proposta)**. Limitações da conta de organização serão tratadas quando aparecerem.
+> **Status:** revisão 3, **aprovada em 29/12/2026** (tabelas padrão do Dynamics 365, escopo de desenvolvimento
+> Dynamics e PCF, estratégia de custo). Inclui as recomendações da seção 12 e os itens marcados **(proposta)**. Limitações da conta de organização serão tratadas quando aparecerem.
 
 ## 1. Contexto
 
@@ -12,7 +12,14 @@ veículo. Claude atua como mentor: explica, propõe, você participa e escreve p
 
 Pós-venda de uma empresa fictícia que vende e mantém equipamentos em clientes.
 
-**Personas do MVP:** cliente (usa a API) e atendente (usa Model-driven App). Técnico é só um registro atribuído.
+**Objetivo de formação:** desenvolver as habilidades de engenharia sênior em .NET e Dynamics 365, entendendo os
+mecanismos, e não apenas entregar o sistema.
+
+**Personas do MVP:** cliente (usa a API) e atendente (usa o app Customer Service, customizado). Técnico é só um
+registro atribuído.
+
+**Modelo no Dataverse:** chamado é o **Case** (`incident`), a empresa cliente é **Account** e a pessoa é
+**Contact**. Equipamento é tabela própria, com lookup no Case.
 
 **Requisitos funcionais (proposta)**
 1. Cliente abre chamado para um equipamento da própria empresa.
@@ -22,6 +29,10 @@ Pós-venda de uma empresa fictícia que vende e mantém equipamentos em clientes
 5. Sincronização nos dois sentidos, com reprocessamento de falhas.
 
 Ciclo: Aberto, Em triagem, Atribuído, Em atendimento, Resolvido; Cancelado.
+O ciclo é mapeado para *status* e *status reason* do Case: os quatro primeiros estados ficam em *Active*,
+Resolvido em *Resolved* e Cancelado em *Cancelled* (confirmar no ambiente). O pedido de cancelamento é uma coluna
+própria no Case.
+
 Empresas, equipamentos e técnicos entram por carga inicial (seed). Todos os dados são fictícios.
 
 **Requisitos não funcionais (proposta)**
@@ -50,7 +61,8 @@ Atendente -> Model-driven App -> Dataverse -> Service Endpoint
 - **Posse por campo (decidido):** SQL é dono de abertura, cliente, equipamento e pedido de cancelamento;
   Dataverse é dono de status, técnico e notas.
 - **Notas são internas (proposta):** o cliente vê status, não as notas.
-- **Monólito modular simples (proposta):** `Api`, `Domain`, `Infrastructure`, `Functions` e testes. Sem
+- **Monólito modular simples (proposta):** `Api`, `Application`, `Domain`, `Infrastructure`, `Functions` e testes.
+  `Application` guarda os casos de uso compartilhados pela API e pelas Functions e nasce com as Functions. Sem
   microserviços, MediatR ou repositório genérico enquanto não houver um problema que os peça.
 
 ## 4. Custos
@@ -59,8 +71,9 @@ Atendente -> Model-driven App -> Dataverse -> Service Endpoint
 cartão. O que passa da parte gratuita consome o crédito; quando ele acaba, os serviços param. Regiões
 permitidas variam por assinatura.
 
-**Regras (decididas):** sem assinaturas pagas. Sempre (1) local; (2) oferta gratuita; (3) menor nível que
-atenda. **Nenhum recurso é criado sem sua autorização**, pedida por recurso, com nome, SKU, região, custo
+**Regras (decididas):** o custo não elimina uma tecnologia do escopo de aprendizado. Usar o crédito do Azure for
+Students com inteligência: local quando bastar, depois oferta gratuita ou o menor nível que atenda, e acompanhar
+o custo estimado e o real. **Nenhum recurso pago é criado sem sua autorização**, pedida por recurso, com nome, SKU, região, custo
 estimado e como apagar. Orçamento com alerta antes do primeiro recurso (o alerta **avisa, não bloqueia**).
 
 | Serviço | Nível proposto | Gratuito | Quando pode gerar custo | Confiança |
@@ -124,7 +137,7 @@ No Dataverse, o atendente vê todas as empresas: ele é da empresa prestadora.
 1. Registra-se o endpoint com a Plug-in Registration Tool (abre com `pac tool prt`, Windows): namespace, fila,
    contrato **Queue**, formato **JSON**, autenticação por **chave SAS** de uma política só com permissão de
    *envio* nessa fila. Não encontrei suporte a managed identity nas páginas lidas.
-2. Registra-se um *step* nele: mensagem `Update` da tabela de chamado, *filtering attributes* apenas com status e
+2. Registra-se um *step* nele: mensagem `Update` da tabela `incident`, *filtering attributes* apenas com status e
    técnico, pós-operação, **assíncrono**, apagando jobs concluídos com sucesso. Mudança só em notas não é enviada.
 3. Quando o atendente salva, o Dataverse cria um *system job* que publica o `RemoteExecutionContext` na fila.
 4. A Function, com gatilho de Service Bus, recebe a mensagem.
@@ -138,12 +151,30 @@ Bus no Azure, mesmo com a Function rodando na sua máquina.
 
 | Situação | Solução |
 |---|---|
-| Só avisar o mundo externo que algo mudou | Service Endpoint nativo (nosso caso) |
+| Só avisar o mundo externo que algo mudou | Service Endpoint nativo (nossa volta) |
 | Impedir transição inválida de status | Primeiro, *status reason transitions* (configuração; confirmar no ambiente) |
 | Validação síncrona que a configuração não cobre | Plugin |
 | Escolher ou enriquecer o conteúdo antes de enviar | Plugin que chama o endpoint |
 
-O MVP não deve precisar de plugin. Para aprender, faremos um em uma fatia opcional.
+A integração em si não precisa de plugin. Os plugins entram por regras de negócio reais (abaixo).
+
+**A verificar:** resolver um Case usa uma operação própria de fechamento, e não um `Update` comum. Confirmar que o
+*step* da volta captura a resolução e o cancelamento.
+
+### Desenvolvimento Dynamics 365
+
+| Cenário (proposta) | O que se aprende |
+|---|---|
+| Plugin síncrono: recusar Case cujo equipamento é de outro Account | Pipeline, contexto, imagens, exceções |
+| Plugin assíncrono: pequena tarefa após mudança no Case (didático) | System jobs, tracing, novas tentativas |
+| Custom API: aprovar ou recusar o pedido de cancelamento | Operação de negócio chamável pelo app ou de fora |
+| Custom Action: exercício curto de comparação | Reconhecer o que existe em sistemas atuais |
+| PCF: indicador de sincronização no formulário do Case | Ciclo de vida, TypeScript, depois React e Fluent UI |
+| Formulários, views, business rules, security roles | Customização e controle de acesso |
+| Publisher, environment variables, soluções managed e unmanaged | ALM e implantação |
+
+Os plugins são registrados por você na Plugin Registration Tool. Para cada customização, avaliar antes se o recurso
+padrão (configuração ou controle nativo) já resolve.
 
 ### O que as Functions fazem
 A mensagem é só um **aviso**: "o chamado X mudou". A Function extrai o identificador, **lê o estado atual na
@@ -217,15 +248,23 @@ Segundo a [documentação atual](https://learn.microsoft.com/en-us/power-platfor
 - Só há o ambiente **gerenciado**, e executar apps nele exige licença **premium**, inclusive para o criador.
 - O plano exige conta de **trabalho ou escola**; Gmail e Outlook pessoais não servem.
 
-Alternativa: **[trial de 30 dias do Power Apps](https://learn.microsoft.com/en-us/power-apps/maker/signup-for-powerapps)**,
-com Dataverse, Model-driven Apps e recursos premium. A página do trial fala em até 90 dias com extensões; a de
-[ambientes trial](https://learn.microsoft.com/en-us/power-platform/admin/trial-environments) fala em uma única
-extensão (60 dias) e **apagamento** ao expirar. Planejar com 30 a 60 dias, sem contar com um segundo trial.
+Um ambiente de desenvolvedor também **não instala apps do Dynamics 365**. Por isso usaremos o
+**trial do Dynamics 365 Customer Service**:
+
+- Dura 30 dias. Conta de trabalho pode estender; conta pessoal não
+  ([blog da Microsoft](https://www.microsoft.com/en-us/dynamics-365/blog/?p=177531)).
+- A [FAQ do trial](https://learn.microsoft.com/en-us/dynamics365/customer-service/implement/trial-faq) menciona
+  novo cadastro após o fim, mas não contar com isso.
+- Reconferir as condições antes de ativar.
+- **Ponto em aberto:** testar a importação de uma solução managed exige um segundo ambiente; não está confirmado
+  que teremos um.
 
 Consequências no desenho:
 - Construir outbox, filas e Functions **antes**, com um Dataverse simulado; ativar o trial só depois.
-- Preparar tabelas e telas no papel antes de ativar.
-- Exportar a solução para o Git a cada avanço, para poder reimportar em outro ambiente.
+- Preparar offline o que der: tabelas e telas no papel, lógica de plugin com testes unitários e PCF no *test
+  harness* local.
+- Exportar a solução para o Git a cada avanço e documentar os passos para recriar o ambiente. A solução leva
+  customizações, **não dados**, e exige o app Customer Service instalado no destino.
 - Não usar tenant de empregador ou de cliente.
 
 ## 9. Git, ALM e testes
@@ -233,8 +272,9 @@ Consequências no desenho:
 **GitHub (decidido):** `main` protegida, branch por tarefa, PR com revisão, Issues e Projects, Actions.
 Visibilidade do repositório: decisão 2.
 
-**Dataverse:** publisher e prefixo próprios, solução não gerenciada, tabelas próprias (sem apps do Dynamics 365),
-security role de atendente, exportação com `pac` para o Git.
+**Dataverse:** publisher e prefixo próprios, tabelas padrão do Dynamics 365 (Case, Account, Contact) com
+customizações e tabelas próprias, security roles, desenvolvimento em solução não gerenciada e exportação com `pac`
+para o Git (incluindo a versão managed).
 
 **Testes:** desde a primeira fatia. Unitários para o domínio; integração da API com SQL real; isolamento entre
 empresas; idempotência e falhas das Functions; roteiro manual ponta a ponta.
@@ -259,28 +299,34 @@ Cada fatia termina funcionando, testada, documentada e em um PR. No máximo **um
 | 1.5 | Pedir cancelamento | Concorrência |
 | **2 Mensageria (Dataverse simulado)** | | |
 | 2.1 | Outbox e publicador falso | Padrão outbox |
-| 2.2 | Function local processando um aviso de teste | Functions, Azurite |
+| 2.2 | Function local processando um aviso de teste; projeto `Application` | Functions, Azurite |
 | 2.3 | Publicação e consumo em fila real *(autorização)* | Service Bus, Azure CLI, orçamento |
 | 2.4 | Duplicatas, reagendamento e dead-letter | Resiliência |
 | **3 Dataverse (ativa o trial)** | | |
-| 3.1 | Ambiente, publisher, tabelas, chave alternativa | Maker Portal |
-| 3.2 | Model-driven App, role, transições; exportar solução | ALM, `pac` |
+| 3.1 | Ambiente, publisher, tabela de equipamento, colunas no Case, chave alternativa | Maker Portal |
+| 3.2 | App Customer Service: formulários, views, regras, status, roles; exportar solução | ALM, `pac` |
 | 3.3 | Ida: chamado aparece no app | Web API, application user |
 | **4 Volta** | | |
 | 4.1 | Status do app chega à API | Service Endpoint |
 | 4.2 | Reconciliação e teste ponta a ponta com falhas | Operação |
-| 4.3 | *(opcional)* plugin de validação | Plugins |
-| **5 Identidade real** | Entra ID no lugar do token local; ligação usuário e empresa | Entra ID |
-| **6 Azure** | | |
-| 6.1 | Infraestrutura em Bicep *(autorização)* | Bicep |
-| 6.2 | Deploy da API, Functions e banco | App Service, Azure SQL |
-| 6.3 | Segredos sem texto puro | Key Vault, managed identity |
-| 6.4 | Rastreio de ponta a ponta | Application Insights |
-| 6.5 | Deploy pelo pipeline | CD |
+| **5 Desenvolvimento Dynamics** | | |
+| 5.1 | Plugin síncrono de validação | Plugins, Plugin Registration Tool |
+| 5.2 | Plugin assíncrono | Execução assíncrona, tracing |
+| 5.3 | Custom API de cancelamento; comparação com Custom Action | Custom API |
+| 5.4 | Primeiro controle PCF (pode começar offline) | TypeScript, ciclo de vida do PCF |
+| 5.5 | PCF com React e Fluent UI, empacotado na solução | React no PCF |
+| 5.6 | Soluções managed, environment variables, implantação | ALM |
+| **6 Identidade real** | Entra ID no lugar do token local; ligação usuário e empresa | Entra ID |
+| **7 Azure** | | |
+| 7.1 | Infraestrutura em Bicep *(autorização)* | Bicep |
+| 7.2 | Deploy da API, Functions e banco | App Service, Azure SQL |
+| 7.3 | Segredos sem texto puro | Key Vault, managed identity |
+| 7.4 | Rastreio de ponta a ponta | Application Insights |
+| 7.5 | Deploy pelo pipeline | CD |
 | **Depois** | Web, anexos, app do técnico, IA e RAG | Uma por vez |
 
-**Risco de prazo:** como não há ritmo fixo, o trial pode expirar no meio da fase 3 ou 4. Ativar só quando você
-puder dedicar algumas semanas seguidas.
+**Risco de prazo:** as fases 3 a 5 podem não caber em um único trial. Ativar só quando você puder dedicar algumas
+semanas seguidas.
 
 ## 11. Documentação
 
@@ -291,7 +337,7 @@ conteúdo. O roteiro fica neste arquivo (sem `ROADMAP.md` duplicado).
 
 | # | Decisão | Recomendação |
 |---|---|---|
-| 1 | Como obter o Dataverse | Trial, ativado na fase 3, com conta escolar (ou de um tenant próprio de teste, a validar) |
+| 1 | Como obter o Dataverse | Trial do Dynamics 365 Customer Service, ativado na fase 3, com conta escolar (ou de um tenant próprio de teste, a validar) |
 | 2 | Repositório público ou privado | Público: proteção de branch e Actions sem custo, e portfólio |
 | 3 | Service Bus na fase 2 | Namespace Basic real (centavos), sem instalar Docker |
 | 4 | Identidade simulada | `dotnet user-jwts` com as travas da seção 5 |
@@ -299,3 +345,6 @@ conteúdo. O roteiro fica neste arquivo (sem `ROADMAP.md` duplicado).
 | 6 | O que o cliente vê | Só status; notas internas |
 | 7 | Nova ordem das fases | Mensageria antes do Dataverse; Entra antes do Azure; testes e CI desde o início |
 | 8 | Idioma | Código e nomes técnicos em inglês; documentação em português |
+| 9 | Modelo no Dataverse | Case, Account e Contact padrão; app Customer Service customizado |
+| 10 | Custo | Baixo custo com aprovação prévia; não reduz o escopo de aprendizado |
+| 11 | Anexos (Azure Storage além das Functions) | Fora do MVP por enquanto |

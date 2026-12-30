@@ -17,20 +17,32 @@ dessas áreas. Aprofundar .NET, arquitetura, Azure, integrações, segurança, t
   foi aprendido e o próximo passo. Só avance após validação.
 - Por padrão, o usuário digita os comandos; explique o que fazem e confira o resultado.
 - Não instalar ferramentas sem autorização.
-- Não criar recursos no Azure nem habilitar serviços pagos sem autorização explícita. Custo zero é a meta.
+- Não criar recursos no Azure nem habilitar serviços pagos sem autorização explícita, informando antes o custo
+  estimado. Baixo custo é a meta, sem reduzir o escopo de aprendizado.
 - Desenvolvimento local primeiro.
+
+## Método de ensino
+
+- Um conceito por vez: o que é, qual problema resolve, por que existe e como funciona por dentro.
+- Ligar ao que já é conhecido (C#, Dynamics 365, Dataverse, JavaScript) quando houver relação.
+- Explicar e exemplificar antes de executar. Depois, prática guiada no projeto, dizendo o que se espera ver e o
+  que de fato aconteceu.
+- Ao fim de cada parte, o usuário explica com as próprias palavras, em inglês. Corrigir separadamente a parte
+  técnica e o inglês.
+- Sem exercícios de adivinhação. Se não houve entendimento, explicar de outra forma e não avançar.
+- Profundidade técnica construída aos poucos, sem simplificar demais.
 
 ## Convenções
 
-- Código e nomes técnicos em inglês; documentação e conversa em português.
+- Código e nomes técnicos em inglês; documentação em português; conversa em inglês.
 - Commits no padrão Conventional Commits. Uma branch por tarefa e PR para a `main`.
 - API com Controllers, finos: regra de negócio fora deles.
 - Repositório público: nenhum segredo, dado real ou informação de cliente.
 
 ## Documentação
 
-Manter `README.md`, `ROADMAP.md` e `LEARNING-PROGRESS.md` atualizados conforme o projeto evoluir (criados na
-fatia 0.3; até lá o roteiro está no planejamento).
+Manter `README.md` e `LEARNING-PROGRESS.md` atualizados conforme o projeto evoluir. O roteiro fica em
+`docs/PLANEJAMENTO.md` (sem `ROADMAP.md` separado). Decisões de arquitetura relevantes viram ADR em `docs/adr/`.
 
 ### Apostila (`docs/apostila/`)
 
@@ -43,7 +55,8 @@ Meta: permitir reconstruir o projeto do zero sem o histórico das conversas e se
 - Estrutura de cada assunto: Conceito, Aplicação no projeto, Funcionamento, Implementação (o que foi de fato
   feito), Código comentado, Decisões técnicas, Problemas encontrados, Revisão (perguntas e exercícios),
   Reconstrução (desafios sem consultar o código).
-- Marcar o estado de cada conteúdo: **Estudado** (teoria), **Implementado** ou **A praticar**.
+- Marcar o estado de cada conteúdo: **Estudado** (apresentado), **Compreendido** (explicado pelo usuário),
+  **Praticado**, **Autônomo** ou **A revisar**. **Implementado** é progresso do projeto, não de aprendizado.
 - Ligar a teoria a situações reais do projeto.
 - Ao concluir um assunto, atualizar também o `LEARNING-PROGRESS.md`.
 
