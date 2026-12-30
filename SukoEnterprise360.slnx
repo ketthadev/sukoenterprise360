@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SukoEnterprise360.Api/SukoEnterprise360.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SukoEnterprise360.Api.Tests/SukoEnterprise360.Api.Tests.csproj" />
+  </Folder>
+</Solution>
