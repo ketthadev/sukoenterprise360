@@ -316,6 +316,7 @@ Cada fatia termina funcionando, testada, documentada e em um PR. No máximo **um
 | 5.4 | Primeiro controle PCF (pode começar offline) | TypeScript, ciclo de vida do PCF |
 | 5.5 | PCF com React e Fluent UI, empacotado na solução | React no PCF |
 | 5.6 | Soluções managed, environment variables, implantação | ALM |
+| 5.7 | Pipeline da solução Dataverse: exportar, empacotar e importar com `pac` (a importação depende de um ambiente de destino) | CI/CD para Dataverse |
 | **6 Identidade real** | Entra ID no lugar do token local; ligação usuário e empresa | Entra ID |
 | **7 Azure** | | |
 | 7.1 | Infraestrutura em Bicep *(autorização)* | Bicep |
