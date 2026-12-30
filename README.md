@@ -1,24 +1,23 @@
 # Suko Enterprise 360
 
-Pós-venda de equipamentos para uma empresa fictícia: o cliente abre chamados por uma API .NET e o atendente os
-trata no Dynamics 365 Customer Service. Projeto de estudo de .NET, Azure e Dynamics 365. Todos os dados são
-fictícios.
+After-sales service for equipment of a fictional company: clients open tickets through a .NET API and agents handle
+them in Dynamics 365 Customer Service. A study project for .NET, Azure and Dynamics 365. All data is fictional.
 
-## Estado atual
+## Current state
 
-Fundação: solução com uma API ainda sem funcionalidades e um projeto de teste. Banco, integrações, Dataverse e
-Azure não foram iniciados. Detalhes em [LEARNING-PROGRESS.md](LEARNING-PROGRESS.md).
+Foundation: a solution with an API that has no features yet, and a test project. Database, integrations, Dataverse
+and Azure haven't been started. Details in [LEARNING-PROGRESS.md](LEARNING-PROGRESS.md).
 
-## Arquitetura planejada
+## Planned architecture
 
 ```
-Cliente -> API ASP.NET Core -> SQL -> Service Bus -> Azure Function -> Dataverse
-Atendente -> Customer Service -> Dataverse -> Service Bus -> Azure Function -> SQL
+Client -> ASP.NET Core API -> SQL -> Service Bus -> Azure Function -> Dataverse
+Agent -> Customer Service -> Dataverse -> Service Bus -> Azure Function -> SQL
 ```
 
-## Como rodar
+## Running it
 
-Requer o SDK do .NET 10 (a versão está em [global.json](global.json)).
+Requires the .NET 10 SDK (the version is in [global.json](global.json)).
 
 ```powershell
 dotnet build
@@ -26,16 +25,16 @@ dotnet test
 dotnet run --project src/SukoEnterprise360.Api
 ```
 
-## Estrutura
+## Structure
 
-| Pasta | Conteúdo |
+| Folder | Content |
 |---|---|
-| `src/` | Código da aplicação |
-| `tests/` | Testes |
-| `docs/` | Planejamento, decisões e apostila |
+| `src/` | Application code |
+| `tests/` | Tests |
+| `docs/` | Planning, decisions and study guide |
 
-## Documentação
+## Documentation
 
-- [Planejamento e roteiro](docs/PLANEJAMENTO.md)
-- [Decisões de arquitetura](docs/adr/)
-- [Apostila](docs/apostila/)
+- [Planning and roadmap](docs/PLANNING.md)
+- [Architecture decisions](docs/adr/)
+- [Study guide](docs/study-guide/)

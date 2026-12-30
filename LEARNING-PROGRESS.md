@@ -1,30 +1,32 @@
-# Progresso
+# Progress
 
-Projeto e aprendizado são acompanhados separadamente: algo pronto no repositório não significa assunto aprendido.
+Project and learning are tracked separately: something ready in the repository doesn't mean the subject was learned.
 
-## Projeto
+## Project
 
-**Fatias concluídas:** 0.1, 0.2 e 0.3. **Próxima:** 0.4.
+**Completed slices:** 0.1, 0.2, 0.3 and 0.4. **Next:** 0.5.
 
-| Entrega | Estado |
+| Delivery | State |
 |---|---|
-| Repositório Git local, `global.json`, `.gitignore` | Implementado |
-| Solução com a API e o projeto de teste, com referência | Implementado |
-| API | Só o gerado pelo template; nenhuma funcionalidade de negócio |
-| Testes | Um teste vazio; nada é verificado |
-| `CLAUDE.md`, `README.md` e ADRs 0001 a 0003 | Implementado |
-| Integrações, banco, Dataverse, Azure, pipeline | Não iniciados |
+| Git repository, `global.json`, `.gitignore` | Implemented |
+| Solution with the API and the test project, with a reference | Implemented |
+| API | Template output only; no business features |
+| Tests | One empty test; nothing is verified |
+| `CLAUDE.md`, `README.md` and ADRs 0001 to 0003 | Implemented |
+| GitHub repository and first pull request | Implemented |
+| Integrations, database, Dataverse, Azure, pipeline | Not started |
 
-## Aprendizado
+## Learning
 
-Níveis: **Estudado** (apresentado) → **Compreendido** (expliquei com minhas palavras) → **Praticado** →
-**Autônomo** (faço sem ajuda).
+Levels: **Studied** (presented) → **Understood** (I explained it in my own words) → **Practiced** →
+**Independent** (I do it without help).
 
-| Assunto | Nível | A revisar ou praticar | Apostila |
+| Subject | Level | To review or practice | Study guide |
 |---|---|---|---|
-| Versão do SDK (`global.json`) | Estudado | Explicar e reconstruir sozinho | [01](docs/apostila/01-fundacao-solucao-dotnet.md) |
-| Git local: branch, staging, commit | Estudado | Explicar; Pull Request (0.4) | [01](docs/apostila/01-fundacao-solucao-dotnet.md) |
-| Solução, projetos e referências | Estudado | Diferença entre solução e projeto; por que a referência tem só um sentido | [01](docs/apostila/01-fundacao-solucao-dotnet.md) |
-| Do código ao executável (`.csproj`, build) | Estudado | Explicar projeto, IL e JIT; prática adiada | — |
-| `Program.cs`: serviços e pipeline | Estudado (introdução) | Host, injeção de dependência, middleware | [01](docs/apostila/01-fundacao-solucao-dotnet.md) |
-| Claude Code: Plan Mode, `CLAUDE.md` | Estudado (introdução) | Gestão de contexto e sessões | — |
+| SDK version (`global.json`) | Studied | Explain and rebuild on my own | [01](docs/study-guide/01-dotnet-solution-foundation.md) |
+| Local Git: branch, staging, commit | Studied | Explain | [01](docs/study-guide/01-dotnet-solution-foundation.md) |
+| GitHub: remote, push, pull request | Practiced (guided) | Explain the difference between commit and push | — |
+| Solution, projects and references | Studied | Solution x project; why the reference has one direction | [01](docs/study-guide/01-dotnet-solution-foundation.md) |
+| From code to executable (`.csproj`, build) | Studied | Explain project, IL and JIT; practice postponed | — |
+| `Program.cs`: services and pipeline | Studied (introduction) | Host, dependency injection, middleware | [01](docs/study-guide/01-dotnet-solution-foundation.md) |
+| Claude Code: Plan Mode, `CLAUDE.md` | Studied (introduction) | Context and session management | — |
